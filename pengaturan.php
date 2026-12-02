@@ -9,10 +9,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
 
     if ($action === 'save_settings' || $action === 'test_whapi') {
+        $existing = getSettings($pdo);
         $enabled = isset($_POST['whapi_enabled']) ? '1' : '0';
         $threshold = max(0, (int) ($_POST['warning_threshold'] ?? 1));
         $url = trim($_POST['whapi_url'] ?? '');
-        $apiKey = trim($_POST['whapi_api_key'] ?? '');
+        $submittedApiKey = trim($_POST['whapi_api_key'] ?? '');
+        $apiKey = $submittedApiKey !== '' ? $submittedApiKey : ($existing['whapi_api_key'] ?? '');
         $phone = normalizeWhapiPhone($_POST['whapi_phone'] ?? '');
 
         saveSettings($pdo, [
@@ -53,6 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $settings = getSettings($pdo);
+$hasApiKey = ($settings['whapi_api_key'] ?? '') !== '';
 $logs = $pdo->query("SELECT * FROM notification_logs ORDER BY id DESC LIMIT 15")->fetchAll();
 
 $pageTitle = 'Pengaturan WHAPI & Warning';
@@ -96,8 +99,26 @@ require __DIR__ . '/includes/header.php';
                 </div>
 
                 <div class="form-group">
-                    <label for="whapi_api_key">API Key WHAPI</label>
-                    <input type="text" id="whapi_api_key" name="whapi_api_key" value="<?= e($settings['whapi_api_key']) ?>" placeholder="Masukkan API Key dari server WHAPI Anda" required>
+                    <label for="whapi_api_key">
+                        API Key WHAPI
+                        <?php if ($hasApiKey): ?>
+                            <span class="badge badge-green" style="margin-left:0.35rem;">Sudah tersimpan</span>
+                        <?php endif; ?>
+                    </label>
+                    <input
+                        type="password"
+                        id="whapi_api_key"
+                        name="whapi_api_key"
+                        value=""
+                        autocomplete="new-password"
+                        placeholder="<?= $hasApiKey ? 'Kosongkan jika tidak ingin mengubah API Key' : 'Masukkan API Key dari server WHAPI Anda' ?>"
+                        <?= $hasApiKey ? '' : 'required' ?>
+                    >
+                    <?php if ($hasApiKey): ?>
+                        <small style="color:var(--text-muted); display:block; margin-top:0.25rem;">
+                            API Key disembunyikan. Isi field ini hanya jika ingin mengganti dengan API Key baru.
+                        </small>
+                    <?php endif; ?>
                 </div>
 
                 <div class="form-group">
