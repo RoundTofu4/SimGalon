@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stock = getStock($pdo);
             if ((int) $stock['filled_count'] < $qty) {
                 $pdo->rollBack();
-                setFlash('error', "Stok galon tersisa tidak cukup (tersisa {$stock['filled_count']} galon). Silakan lakukan restock terlebih dahulu.");
+                setFlash('error', "Stok galon tersedia tidak cukup (tersisa {$stock['filled_count']} galon). Silakan lakukan restock terlebih dahulu.");
                 header('Location: index.php');
                 exit;
             }
@@ -137,20 +137,20 @@ require __DIR__ . '/includes/header.php';
 
 <?php if ($filled <= $warningThreshold): ?>
     <div class="alert alert-warning">
-        ⚠️ Stok galon tersisa tinggal <strong><?= $filled ?></strong>. Segera lakukan <a href="restock.php" style="color: inherit; text-decoration: underline;">restock galon</a>!
+        ⚠️ Stok galon tersedia tinggal <strong><?= $filled ?></strong>. Segera lakukan <a href="restock.php" style="color: inherit; text-decoration: underline;">restock galon</a>!
     </div>
 <?php endif; ?>
 
 <div class="stats-grid">
     <div class="stat-card">
-        <div class="stat-label">Stok Galon Tersisa</div>
+        <div class="stat-label">Stok Galon Tersedia</div>
         <div class="stat-value <?= $filledClass ?>"><?= $filled ?></div>
         <div class="stat-sub">Galon penuh</div>
     </div>
     <div class="stat-card">
         <div class="stat-label">Stok Galon Kosong</div>
         <div class="stat-value primary"><?= $empty ?></div>
-        <div class="stat-sub">Siap ditukar saat restock</div>
+        <div class="stat-sub">Siap ditukar</div>
     </div>
     <div class="stat-card">
         <div class="stat-label">Penggantian Bulan Ini</div>

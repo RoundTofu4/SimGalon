@@ -145,14 +145,14 @@ require __DIR__ . '/includes/header.php';
 
 <div class="stats-grid">
     <div class="stat-card">
-        <div class="stat-label">Stok Galon Tersisa (Penuh)</div>
+        <div class="stat-label">Stok Galon Tersedia (Penuh)</div>
         <div class="stat-value <?= $filled === 0 ? 'danger' : ($filled <= 2 ? 'warn' : 'ok') ?>"><?= $filled ?></div>
         <div class="stat-sub">Update terakhir: <?= e(formatDateTime($stock['updated_at'])) ?></div>
     </div>
     <div class="stat-card">
         <div class="stat-label">Stok Galon Kosong</div>
         <div class="stat-value primary"><?= $empty ?></div>
-        <div class="stat-sub">Galon kosong tersedia untuk ditukar</div>
+        <div class="stat-sub">Galon kosong untuk ditukar</div>
     </div>
 </div>
 

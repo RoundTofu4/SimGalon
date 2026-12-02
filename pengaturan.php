@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ]);
 
         if ($action === 'test_whapi') {
-            $testMsg = "✅ *TEST NOTIFIKASI SIMGALON*\n\nKoneksi WHAPI berhasil terhubung. Peringatan akan dikirim jika stok galon tersisa <= {$threshold} galon.";
+            $testMsg = "✅ *TEST NOTIFIKASI SIMGALON*\n\nKoneksi WHAPI berhasil terhubung. Peringatan akan dikirim jika stok galon tersedia <= {$threshold} galon.";
             $res = sendWhapiMessage($pdo, $testMsg, [
                 'whapi_url' => $url,
                 'whapi_api_key' => $apiKey,
@@ -86,7 +86,7 @@ require __DIR__ . '/includes/header.php';
                     <label for="warning_threshold">Jumlah Galon Warning</label>
                     <input type="number" id="warning_threshold" name="warning_threshold" value="<?= (int) $settings['warning_threshold'] ?>" min="0" required>
                     <small style="color:var(--text-muted); display:block; margin-top:0.25rem;">
-                        Notifikasi otomatis dikirim ketika stok galon tersisa &le; jumlah ini (default: 1).
+                        Notifikasi otomatis dikirim ketika stok galon tersedia &le; jumlah ini (default: 1).
                     </small>
                 </div>
 

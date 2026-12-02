@@ -129,7 +129,7 @@ function checkAndSendLowStockAlert(PDO $pdo, int $filledCount, string $groupName
     }
 
     $message = "⚠️ *PERINGATAN STOK GALON KANTOR*\n\n"
-        . "Stok galon tersisa tinggal *{$filledCount} galon*.\n"
+        . "Stok galon tersedia tinggal *{$filledCount} galon*.\n"
         . "Penggantian terakhir: *{$groupName}* oleh *{$personName}*.\n"
         . "Waktu: " . date('d M Y, H:i') . "\n\n"
         . "Mohon segera lakukan restock galon.";
