@@ -51,8 +51,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->commit();
 
             $newFilled = (int) $stock['filled_count'] - $qty;
+            $newEmpty = (int) $stock['empty_count'] + $qty;
             $flashMsg = "Berhasil mencatat penggantian {$qty} galon di {$group['name']} oleh {$person['name']}.";
-            $alertRes = checkAndSendLowStockAlert($pdo, $newFilled, $group['name'], $person['name']);
+            $alertRes = checkAndSendLowStockAlert($pdo, $newFilled, $newEmpty, $group['name'], $person['name']);
             if ($alertRes !== null) {
                 if ($alertRes['ok']) {
                     $flashMsg .= " Notifikasi WhatsApp warning stok terkirim.";

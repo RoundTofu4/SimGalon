@@ -116,7 +116,7 @@ function sendWhapiMessage(PDO $pdo, string $message, ?array $settingsOverride = 
 /**
  * Check remaining filled gallon stock against warning threshold and send alert if needed.
  */
-function checkAndSendLowStockAlert(PDO $pdo, int $filledCount, string $groupName, string $personName): ?array
+function checkAndSendLowStockAlert(PDO $pdo, int $filledCount, int $emptyCount, string $groupName, string $personName): ?array
 {
     $settings = getSettings($pdo);
     if (($settings['whapi_enabled'] ?? '0') !== '1') {
@@ -129,8 +129,9 @@ function checkAndSendLowStockAlert(PDO $pdo, int $filledCount, string $groupName
     }
 
     $message = "⚠️ *PERINGATAN STOK GALON KANTOR*\n\n"
-        . "Stok galon tersedia tinggal *{$filledCount} galon*.\n"
-        . "Penggantian terakhir: *{$groupName}* oleh *{$personName}*.\n"
+        . "Stok galon tersisa: *{$filledCount} galon*\n"
+        . "Jumlah galon kosong: *{$emptyCount} galon*\n"
+        . "Penggantian terakhir: *{$groupName}* oleh *{$personName}*\n"
         . "Waktu: " . date('d M Y, H:i') . "\n\n"
         . "Mohon segera lakukan restock galon.";
 
