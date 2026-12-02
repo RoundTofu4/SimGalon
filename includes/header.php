@@ -22,6 +22,7 @@ $flash = getFlash();
             <a href="restock.php" class="<?= $currentPage === 'restock.php' ? 'active' : '' ?>">Restock Galon</a>
             <a href="groups.php" class="<?= $currentPage === 'groups.php' ? 'active' : '' ?>">Group &amp; Anggota</a>
             <a href="riwayat.php" class="<?= $currentPage === 'riwayat.php' ? 'active' : '' ?>">Laporan &amp; Riwayat</a>
+            <a href="pengaturan.php" class="<?= $currentPage === 'pengaturan.php' ? 'active' : '' ?>">Pengaturan</a>
         </nav>
     </div>
 </header>

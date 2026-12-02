@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/whapi.php';
 
 $pdo = getDB();
 
@@ -48,7 +49,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ->execute([$group['id'], $group['name'], $person['id'], $person['name'], $qty, $notes, $replacedAt]);
 
             $pdo->commit();
-            setFlash('success', "Berhasil mencatat penggantian {$qty} galon di {$group['name']} oleh {$person['name']}.");
+
+            $newFilled = (int) $stock['filled_count'] - $qty;
+            $flashMsg = "Berhasil mencatat penggantian {$qty} galon di {$group['name']} oleh {$person['name']}.";
+            $alertRes = checkAndSendLowStockAlert($pdo, $newFilled, $group['name'], $person['name']);
+            if ($alertRes !== null) {
+                if ($alertRes['ok']) {
+                    $flashMsg .= " Notifikasi WhatsApp warning stok terkirim.";
+                } else {
+                    $flashMsg .= " (Peringatan: gagal kirim notifikasi WA — {$alertRes['error']})";
+                }
+            }
+
+            setFlash('success', $flashMsg);
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
@@ -103,9 +116,12 @@ $monthTotal = (int) $stmtMonth->fetchColumn();
 $lastRestock = $pdo->query("SELECT * FROM restock_logs ORDER BY restocked_at DESC, id DESC LIMIT 1")->fetch();
 $recentReplacements = $pdo->query("SELECT * FROM gallon_replacements ORDER BY replaced_at DESC, id DESC LIMIT 15")->fetchAll();
 
+$settings = getSettings($pdo);
+$warningThreshold = max(0, (int) ($settings['warning_threshold'] ?? 1));
+
 $filled = (int) $stock['filled_count'];
 $empty = (int) $stock['empty_count'];
-$filledClass = $filled === 0 ? 'danger' : ($filled <= 2 ? 'warn' : 'ok');
+$filledClass = $filled === 0 ? 'danger' : ($filled <= $warningThreshold ? 'warn' : 'ok');
 
 $pageTitle = 'Dashboard & Ganti Galon';
 require __DIR__ . '/includes/header.php';
@@ -119,7 +135,7 @@ require __DIR__ . '/includes/header.php';
     <a href="restock.php" class="btn btn-primary">+ Restock Galon</a>
 </div>
 
-<?php if ($filled <= 2): ?>
+<?php if ($filled <= $warningThreshold): ?>
     <div class="alert alert-warning">
         ⚠️ Stok galon tersisa tinggal <strong><?= $filled ?></strong>. Segera lakukan <a href="restock.php" style="color: inherit; text-decoration: underline;">restock galon</a>!
     </div>
@@ -129,7 +145,7 @@ require __DIR__ . '/includes/header.php';
     <div class="stat-card">
         <div class="stat-label">Stok Galon Tersisa</div>
         <div class="stat-value <?= $filledClass ?>"><?= $filled ?></div>
-        <div class="stat-sub">Galon penuh (sharing semua lantai)</div>
+        <div class="stat-sub">Galon penuh</div>
     </div>
     <div class="stat-card">
         <div class="stat-label">Stok Galon Kosong</div>

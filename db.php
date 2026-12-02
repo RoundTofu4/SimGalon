@@ -83,6 +83,20 @@ function initSchema(PDO $pdo, bool $seedDemo): void
             restocked_at DATETIME NOT NULL,
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         );
+
+        CREATE TABLE IF NOT EXISTS settings (
+            key TEXT PRIMARY KEY,
+            value TEXT NOT NULL DEFAULT ''
+        );
+
+        CREATE TABLE IF NOT EXISTS notification_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            phone TEXT NOT NULL,
+            message TEXT NOT NULL,
+            status TEXT NOT NULL,
+            response TEXT DEFAULT '',
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        );
     ");
 
     // Ensure singleton stock row exists
@@ -166,4 +180,36 @@ function formatDateTime(string $dt): string
         return $dt;
     }
     return date('d M Y, H:i', $ts);
+}
+
+/**
+ * Get application settings with defaults.
+ */
+function getSettings(PDO $pdo): array
+{
+    $defaults = [
+        'whapi_enabled' => '0',
+        'whapi_url' => '',
+        'whapi_api_key' => '',
+        'whapi_phone' => '',
+        'warning_threshold' => '1',
+    ];
+
+    $rows = $pdo->query("SELECT key, value FROM settings")->fetchAll();
+    foreach ($rows as $row) {
+        $defaults[$row['key']] = $row['value'];
+    }
+
+    return $defaults;
+}
+
+/**
+ * Save key-value settings into SQLite.
+ */
+function saveSettings(PDO $pdo, array $values): void
+{
+    $stmt = $pdo->prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value");
+    foreach ($values as $key => $val) {
+        $stmt->execute([(string) $key, (string) $val]);
+    }
 }
