@@ -8,13 +8,14 @@ $flash = getFlash();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= isset($pageTitle) ? e($pageTitle) . ' — ' : '' ?>SimGalon Kantor</title>
-    <link rel="stylesheet" href="assets/style.css?v=2">
+    <link rel="icon" type="image/png" href="assets/favicon.png?v=1">
+    <link rel="stylesheet" href="assets/style.css?v=8">
 </head>
 <body>
 <header class="topbar">
     <div class="topbar-inner">
         <a href="index.php" class="brand">
-            <span class="brand-icon">💧</span>
+            <img src="assets/galon.png" alt="Logo SimGalon" class="brand-logo">
             <span>SimGalon</span>
         </a>
         <nav class="nav">
