@@ -187,6 +187,7 @@ require __DIR__ . '/includes/header.php';
                     <div class="form-group">
                         <label for="group_id">Group / Lantai</label>
                         <select id="group_id" name="group_id" required>
+                            <option value="">-- Pilih Group / Lantai --</option>
                             <?php foreach ($groups as $g): ?>
                                 <option value="<?= (int) $g['id'] ?>"><?= e($g['name']) ?> (<?= count($g['people']) ?> orang)</option>
                             <?php endforeach; ?>
@@ -284,19 +285,42 @@ require __DIR__ . '/includes/header.php';
 
     if (!groupSelect || !personSelect) return;
 
+    function updateSubmitState() {
+        if (!submitBtn) return;
+        const hasValidSelection = groupSelect.value !== '' && personSelect.value !== '';
+        submitBtn.disabled = !hasValidSelection || stockAvailable <= 0;
+    }
+
     function updatePeopleOptions() {
         const selectedGroupId = parseInt(groupSelect.value, 10);
         const group = groupsData.find(g => g.id === selectedGroupId);
         personSelect.innerHTML = '';
+
+        if (!groupSelect.value) {
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = '-- Pilih Group Terlebih Dahulu --';
+            personSelect.appendChild(opt);
+            personSelect.disabled = true;
+            updateSubmitState();
+            return;
+        }
 
         if (!group || group.people.length === 0) {
             const opt = document.createElement('option');
             opt.value = '';
             opt.textContent = '-- Belum ada anggota di group ini --';
             personSelect.appendChild(opt);
-            if (submitBtn) submitBtn.disabled = true;
+            personSelect.disabled = true;
+            updateSubmitState();
             return;
         }
+
+        personSelect.disabled = false;
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = '-- Pilih Siapa yang Mengganti --';
+        personSelect.appendChild(placeholder);
 
         group.people.forEach(p => {
             const opt = document.createElement('option');
@@ -305,12 +329,11 @@ require __DIR__ . '/includes/header.php';
             personSelect.appendChild(opt);
         });
 
-        if (submitBtn) {
-            submitBtn.disabled = stockAvailable <= 0;
-        }
+        updateSubmitState();
     }
 
     groupSelect.addEventListener('change', updatePeopleOptions);
+    personSelect.addEventListener('change', updateSubmitState);
     updatePeopleOptions();
 })();
 </script>
